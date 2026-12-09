@@ -1,0 +1,25 @@
+# Données (trop volumineuses, jamais sur GitHub)
+*.csv
+*.zip
+*.parquet
+*.avro
+*.orc
+
+# Modèles entraînés et résultats bruts
+models/
+results/*.csv
+
+# Fichiers temporaires Python / Jupyter
+*.pyc
+__pycache__/
+.ipynb_checkpoints/
+
+# Logs Spark
+*.log
+derby.log
+metastore_db/
+spark-warehouse/
+
+# Identifiants
+kaggle.json
+.env
