@@ -27,6 +27,7 @@ from config import CFG, feature_columns
 
 from pyspark import SparkContext, SparkConf
 from pyspark.sql import HiveContext
+from pyspark.sql import functions as F
 from pyspark.ml import Pipeline
 from pyspark.ml.feature import VectorAssembler, StandardScaler
 from pyspark.ml.classification import LogisticRegression
@@ -87,8 +88,9 @@ sqlContext.setConf("spark.sql.shuffle.partitions", CFG["spark"]["shuffle_partiti
 # -------------------------------------------------------------
 # 1. Donnees : train et validation, gardees en memoire
 # -------------------------------------------------------------
-train = sqlContext.table(TABLE_TRAIN).cache()
-val = sqlContext.table(TABLE_VAL).cache()
+# Spark 1.6 exige un label de type DOUBLE (la table le stocke en INT)
+train = sqlContext.table(TABLE_TRAIN).withColumn("label", F.col("label").cast("double")).cache()
+val = sqlContext.table(TABLE_VAL).withColumn("label", F.col("label").cast("double")).cache()
 n_train, n_val = train.count(), val.count()
 n_val_fraud = val.filter("label = 1").count()
 log("Train : {0} lignes | Validation : {1} lignes dont {2} fraudes".format(n_train, n_val, n_val_fraud))
