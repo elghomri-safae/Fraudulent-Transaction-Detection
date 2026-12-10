@@ -23,3 +23,6 @@ spark-warehouse/
 # Identifiants
 kaggle.json
 .env
+metastore_db/
+derby.log
+spark-warehouse/
