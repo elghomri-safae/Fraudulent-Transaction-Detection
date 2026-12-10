@@ -5,9 +5,9 @@
 *.avro
 *.orc
 
-# Modèles entraînés et résultats bruts
+# Modèles entraînés 
 models/
-results/*.csv
+
 
 # Fichiers temporaires Python / Jupyter
 *.pyc
