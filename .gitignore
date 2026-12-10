@@ -1,5 +1,5 @@
 # Données (trop volumineuses, jamais sur GitHub)
-*.csv
+
 *.zip
 *.parquet
 *.avro
