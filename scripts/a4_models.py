@@ -35,7 +35,7 @@ from pyspark.sql import functions as F
 from pyspark.sql.types import (StructType, StructField, StringType,
                                DoubleType, LongType)
 from pyspark.ml import Pipeline
-from pyspark.ml.feature import VectorAssembler, StandardScaler
+from pyspark.ml.feature import VectorAssembler, StandardScaler, StringIndexer
 from pyspark.ml.classification import (LogisticRegression,
                                        RandomForestClassifier, GBTClassifier)
 from pyspark.ml.evaluation import BinaryClassificationEvaluator
@@ -142,6 +142,11 @@ log("regParam utilise pour la regression logistique : {0} (meilleur de A3)".form
 # -------------------------------------------------------------
 assembler = VectorAssembler(inputCols=FEATURES, outputCol="raw_features")
 scaler = StandardScaler(inputCol="raw_features", outputCol="features")
+# Spark 1.6 : les arbres (RF, GBT) exigent un label avec le nombre de classes
+# en metadonnees. StringIndexer l'ajoute (0 -> 0.0, la classe la plus frequente ;
+# 1 -> 1.0), donc les predictions restent comparables a la colonne label.
+indexer = StringIndexer(inputCol="label", outputCol="indexedLabel")
+TREE_MODELS = ("random_forest", "gbt")
 
 
 def make_lr():
@@ -150,12 +155,12 @@ def make_lr():
 
 
 def make_rf():
-    return RandomForestClassifier(featuresCol="features", labelCol="label", seed=SEED,
+    return RandomForestClassifier(featuresCol="features", labelCol="indexedLabel", seed=SEED,
                                   numTrees=RF_PARAMS["numTrees"], maxDepth=RF_PARAMS["maxDepth"])
 
 
 def make_gbt():
-    return GBTClassifier(featuresCol="features", labelCol="label", seed=SEED,
+    return GBTClassifier(featuresCol="features", labelCol="indexedLabel", seed=SEED,
                          maxIter=GBT_PARAMS["maxIter"], maxDepth=GBT_PARAMS["maxDepth"])
 
 
@@ -174,7 +179,11 @@ results = []
 log("modele              reequil.       AUC-PR  AUC-ROC  precis.  rappel   F1      TP  FP  FN  temps")
 for model_name, balancing, make, params in configs:
     data = train_us if balancing == "undersampling" else train
-    pipeline = Pipeline(stages=[assembler, scaler, make()])
+    stages = [assembler, scaler]
+    if model_name in TREE_MODELS:
+        stages.append(indexer)
+    stages.append(make())
+    pipeline = Pipeline(stages=stages)
     t0 = time.time()
     model = pipeline.fit(data)
     train_time = time.time() - t0
