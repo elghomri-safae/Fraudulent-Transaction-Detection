@@ -1,0 +1,10 @@
+csv_rows=284807
+raw_rows=284807
+na_removed=0
+duplicates_removed=1081
+clean_rows=283726
+fraud_rows=473
+fraud_pct=0.1667
+transaction_id_min=1
+transaction_id_max=283726
+amount_sum=25102001.68
