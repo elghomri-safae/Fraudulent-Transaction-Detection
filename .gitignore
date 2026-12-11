@@ -23,3 +23,4 @@ spark-warehouse/
 # Identifiants
 kaggle.json
 .env
+*.rpm
