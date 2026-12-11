@@ -1,13 +1,11 @@
 # Données (trop volumineuses, jamais sur GitHub)
-*.csv
 *.zip
 *.parquet
 *.avro
 *.orc
 
-# Modèles entraînés et résultats bruts
+# Modèles entraînés
 models/
-results/*.csv
 
 # Fichiers temporaires Python / Jupyter
 *.pyc
@@ -23,6 +21,6 @@ spark-warehouse/
 # Identifiants
 kaggle.json
 .env
-metastore_db/
-derby.log
-spark-warehouse/
+
+# Fichiers RPM
+*.rpm

@@ -1,0 +1,13 @@
+total_rows=283726
+total_fraud=473
+total_fraud_pct=0.1667
+train_rows=198582
+train_fraud=334
+train_fraud_pct=0.1682
+validation_rows=28549
+validation_fraud=53
+validation_fraud_pct=0.1856
+test_rows=56595
+test_fraud=86
+test_fraud_pct=0.1520
+check_no_loss_no_overlap=OK
