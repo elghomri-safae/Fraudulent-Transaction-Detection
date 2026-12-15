@@ -19,7 +19,68 @@ import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 import streamlit as st
 
-st.set_page_config(page_title="Détection de fraude – Projet 14", layout="wide")
+st.set_page_config(
+    page_title="Sentinel · Risque & fraude",
+    page_icon="◈",
+    layout="wide",
+    initial_sidebar_state="expanded",
+)
+
+st.markdown("""
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap');
+:root {
+  --ink: #183B38;
+  --brand: #126B62;
+  --brand-soft: #E7F1EF;
+  --canvas: #F3F7F6;
+  --paper: #FFFFFF;
+  --muted: #6B817E;
+  --line: #D9E3E0;
+  --alert: #D85A30;
+}
+html, body, [class*="css"] { font-family: 'DM Sans', sans-serif; }
+.stApp { background: var(--canvas); color: var(--ink); }
+[data-testid="stHeader"] { background: transparent; }
+[data-testid="stSidebar"] { background: var(--ink); border-right: 0; }
+[data-testid="stSidebar"] * { color: #F3F7F6; }
+[data-testid="stSidebar"] [data-testid="stRadio"] label { padding: .55rem .75rem; border-radius: .65rem; transition: background .18s ease; }
+[data-testid="stSidebar"] [data-testid="stRadio"] label:hover,
+[data-testid="stSidebar"] [data-testid="stRadio"] label:has(input:checked) { background: #28514D; }
+input[type="radio"] { accent-color: var(--brand); }
+[data-testid="stSidebar"] [data-testid="stExpander"] { background: #234742; border-color: #42605D; }
+[data-testid="stSidebar"] [data-testid="stExpander"] * { color: #F3F7F6 !important; }
+[data-testid="stSidebar"] [data-testid="stExpander"] code { color: #9DC5BE !important; }
+[data-testid="stSidebar"] hr { border-color: #42605D; }
+[data-testid="stMainBlockContainer"] { max-width: 1440px; padding-top: 2.1rem; padding-bottom: 3rem; }
+h1 { color: var(--ink); font-size: clamp(1.8rem, 3vw, 2.5rem) !important; font-weight: 700 !important; letter-spacing: -.045em; }
+h2, h3 { color: var(--ink); font-weight: 650 !important; letter-spacing: -.025em; }
+p, .stMarkdown { line-height: 1.6; }
+[data-testid="stMetric"] { background: var(--paper); border: 1px solid var(--line); border-radius: 1rem; padding: 1.1rem 1.2rem; box-shadow: 0 3px 14px rgba(24,59,56,.035); min-height: 112px; }
+[data-testid="stMetricLabel"] { color: var(--muted); font-size: .83rem; font-weight: 600; }
+[data-testid="stMetricValue"] { color: var(--ink); font-size: 1.7rem; font-weight: 700; }
+[data-testid="stMetricDelta"] { font-size: .78rem; }
+[data-testid="stPlotlyChart"] { background: var(--paper); border: 1px solid var(--line); border-radius: 1rem; padding: .45rem; box-shadow: 0 3px 14px rgba(24,59,56,.035); }
+[data-testid="stDataFrame"] { background: var(--paper); border: 1px solid var(--line); border-radius: 1rem; overflow: hidden; }
+[data-testid="stExpander"] { background: var(--paper); border: 1px solid var(--line); border-radius: .85rem; }
+[data-testid="stTabs"] [role="tablist"] { gap: .5rem; }
+[data-testid="stTabs"] button[role="tab"] { border-radius: .6rem .6rem 0 0; }
+.stButton button, .stDownloadButton button { border-radius: .65rem; font-weight: 600; }
+.stButton button[kind="primary"] { background: var(--brand); border-color: var(--brand); }
+[data-testid="stSelectbox"] > div > div, [data-testid="stNumberInput"] input, [data-testid="stTextInput"] input { border-radius: .6rem; }
+[data-testid="stAlert"] { border-radius: .8rem; background: var(--brand-soft); border: 1px solid var(--line); }
+[data-testid="stAlert"] * { color: var(--ink) !important; }
+small, [data-testid="stCaptionContainer"] { color: var(--muted); }
+@media (max-width: 700px) {
+  [data-testid="stMainBlockContainer"] { padding: 1.25rem 1rem 2rem; }
+  [data-testid="stMetric"] { padding: .85rem; min-height: 96px; }
+  [data-testid="stMetricValue"] { font-size: 1.35rem; }
+}
+</style>
+""", unsafe_allow_html=True)
+
+px.defaults.template = "plotly_white"
+px.defaults.color_discrete_sequence = ["#126B62", "#D85A30", "#6B817E"]
 
 RESULTS = Path(__file__).resolve().parent.parent / "results"
 
@@ -32,7 +93,7 @@ PROBA_MODELS = {"p_rf_us": "Random Forest · sous-échantillonnage (retenu)",
 METRIC_NAMES = {"precision_fraud": "Précision", "recall_fraud": "Rappel",
                 "f1_fraud": "F1", "auc_pr": "AUC-PR", "auc_roc": "AUC-ROC"}
 FRAUD_COLOR = "#D85A30"
-NORMAL_COLOR = "#888780"
+NORMAL_COLOR = "#6B817E"
 
 
 # -------------------------------------------------------------------
@@ -128,19 +189,25 @@ def confusion_figure(tp, fp, fn, tn, title):
 # -------------------------------------------------------------------
 # Barre laterale
 # -------------------------------------------------------------------
-st.sidebar.title("Projet 14")
-st.sidebar.caption("Détection de fraude · Spark, Hive, HBase")
-page = st.sidebar.radio("Navigation", [
+st.sidebar.markdown("""
+<div style="padding:.9rem .25rem 1.1rem">
+  <div style="font-size:.72rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#9DC5BE">SENTINEL · PROJET 14</div>
+  <div style="font-size:1.35rem;font-weight:700;line-height:1.25;margin-top:.55rem;color:#FFFFFF">Centre de risque</div>
+  <div style="font-size:.82rem;line-height:1.5;color:#BED0CD;margin-top:.4rem">Détection de fraude<br>Pipeline Spark · Hive · HBase</div>
+</div>
+""", unsafe_allow_html=True)
+page = st.sidebar.radio("ESPACE DE TRAVAIL", [
     "Vue d'ensemble", "Exploration des données", "Comparaison des modèles",
     "Seuil de décision", "Explorer une transaction", "Nouvelles transactions", "Stockage (partie E)"])
 
 expected = ["01_ingest_clean_summary.txt", "a2_split_summary.txt", "a1_classes.csv",
             "a3_baseline_validation.csv", "a4_models_validation.csv", "a5_final_test.csv",
             "a5_pr_curves.csv", "a6_test_predictions.csv", "a7_lr_model.json",
-            "a8_new_predictions.csv", "e_benchmark_results.csv"]
+            "a8_new_predictions.csv", "benchmark_results.csv"]
 with st.sidebar.expander("Fichiers de résultats"):
     for name in expected:
-        st.write(("✅ " if (RESULTS / name).exists() else "⬜ ") + name)
+        status = "Disponible" if (RESULTS / name).exists() else "À générer"
+        st.write("**{}** · `{}`".format(status, name))
     if st.button("Recharger les fichiers"):
         st.cache_data.clear()
         st.rerun()
@@ -185,7 +252,7 @@ if page == "Vue d'ensemble":
     st.subheader("Architecture du pipeline")
     st.graphviz_chart("""
     digraph G {
-      rankdir=LR; node [shape=box, style="rounded,filled", fillcolor="#F1EFE8", color="#888780", fontname="Helvetica"];
+      rankdir=LR; node [shape=box, style="rounded,filled", fillcolor="#F1EFE8", color="#6B817E", fontname="Helvetica"];
       csv [label="creditcard.csv"]; hdfs [label="HDFS"]; raw [label="Hive\\ntransactions_raw"];
       clean [label="Spark SQL\\nnettoyage"]; tc [label="Hive\\ntransactions_clean", fillcolor="#E1F5EE"];
       fmt [label="E : Avro / ORC / Parquet"]; hb [label="E : HBase"];
@@ -256,7 +323,7 @@ elif page == "Exploration des données":
         if hours is not None:
             fig = make_subplots(specs=[[{"secondary_y": True}]])
             fig.add_bar(x=hours["hour_of_day"], y=hours["n_total"], name="Transactions",
-                        marker_color="#D3D1C7", secondary_y=False)
+                        marker_color="#D9E3E0", secondary_y=False)
             fig.add_scatter(x=hours["hour_of_day"], y=hours["fraud_rate_pct"], name="% de fraudes",
                             mode="lines+markers", line_color=FRAUD_COLOR, secondary_y=True)
             fig.update_layout(height=360, legend=dict(orientation="h", y=1.12))
@@ -273,7 +340,7 @@ elif page == "Exploration des données":
     if sep is not None:
         n = st.slider("Nombre de variables affichées", 5, len(sep), 12)
         top = sep.sort_values("separation_score", ascending=False).head(n)
-        fig = px.bar(top, x="feature", y="separation_score", color_discrete_sequence=["#534AB7"],
+        fig = px.bar(top, x="feature", y="separation_score", color_discrete_sequence=["#126B62"],
                      hover_data=["mean_fraud", "mean_normal", "std_all"])
         fig.update_layout(height=360, xaxis_title=None, yaxis_title="|moy. fraudes − moy. normales| / écart-type")
         st.plotly_chart(fig, width="stretch")
@@ -329,7 +396,7 @@ elif page == "Comparaison des modèles":
         long = df.melt(id_vars="configuration", value_vars=chosen, var_name="métrique", value_name="score")
         long["métrique"] = long["métrique"].map(METRIC_NAMES)
         fig = px.bar(long, x="configuration", y="score", color="métrique", barmode="group",
-                     color_discrete_sequence=["#534AB7", FRAUD_COLOR, "#1D9E75", "#BA7517", "#888780"])
+                     color_discrete_sequence=["#126B62", FRAUD_COLOR, "#126B62", "#6B817E", "#6B817E"])
         fig.update_layout(height=420, yaxis_range=[0, 1], xaxis_title=None, legend_title=None)
         st.plotly_chart(fig, width="stretch")
 
@@ -337,8 +404,8 @@ elif page == "Comparaison des modèles":
     with c1:
         st.subheader("Précision contre rappel")
         fig = px.scatter(df, x="recall_fraud", y="precision_fraud", text="configuration", size="f1_fraud",
-                         color="model", color_discrete_map={"logistic_regression": "#534AB7",
-                                                            "random_forest": "#1D9E75", "gbt": "#BA7517"})
+                         color="model", color_discrete_map={"logistic_regression": "#126B62",
+                                                            "random_forest": "#126B62", "gbt": "#6B817E"})
         fig.update_traces(textposition="top center")
         fig.update_layout(height=420, xaxis_title="Rappel", yaxis_title="Précision", showlegend=False,
                           xaxis_range=[0.4, 1.0], yaxis_range=[0.3, 1.05])
@@ -347,7 +414,7 @@ elif page == "Comparaison des modèles":
     with c2:
         st.subheader("Temps d'entraînement")
         fig = px.bar(df.sort_values("train_time_s"), x="train_time_s", y="configuration", orientation="h",
-                     color_discrete_sequence=["#888780"])
+                     color_discrete_sequence=["#6B817E"])
         fig.update_layout(height=420, xaxis_title="Secondes", yaxis_title=None)
         st.plotly_chart(fig, width="stretch")
 
@@ -363,7 +430,7 @@ elif page == "Comparaison des modèles":
         both = pd.concat([val.assign(jeu="Validation"), tst.assign(jeu="Test")])
         both = both[both["model"].isin(models) & both["balancing"].isin(bals)]
         fig = px.bar(both, x="configuration", y="f1_fraud", color="jeu", barmode="group",
-                     color_discrete_map={"Validation": "#AFA9EC", "Test": "#534AB7"})
+                     color_discrete_map={"Validation": "#6B817E", "Test": "#126B62"})
         fig.update_layout(height=380, yaxis_title="F1", xaxis_title=None, yaxis_range=[0, 1], legend_title=None)
         st.plotly_chart(fig, width="stretch")
 
@@ -374,7 +441,7 @@ elif page == "Comparaison des modèles":
             top = coefs.reindex(coefs["coefficient"].abs().sort_values(ascending=False).index).head(n)
             fig = px.bar(top, x="coefficient", y="feature", orientation="h",
                          color=np.where(top["coefficient"] > 0, "augmente le risque", "diminue le risque"),
-                         color_discrete_map={"augmente le risque": FRAUD_COLOR, "diminue le risque": "#1D9E75"})
+                         color_discrete_map={"augmente le risque": FRAUD_COLOR, "diminue le risque": "#126B62"})
             fig.update_layout(height=30 * n + 120, yaxis=dict(autorange="reversed"), yaxis_title=None, legend_title=None)
             st.plotly_chart(fig, width="stretch")
 
@@ -437,7 +504,7 @@ elif page == "Seuil de décision":
     costs = pd.DataFrame(rows, columns=["seuil", "coût", "détectées", "fausses alertes"])
     best = costs.loc[costs["coût"].idxmin()]
     fig = px.line(costs, x="seuil", y="coût", hover_data=["détectées", "fausses alertes"])
-    fig.add_vline(x=threshold, line_dash="dash", line_color="#888780")
+    fig.add_vline(x=threshold, line_dash="dash", line_color="#6B817E")
     fig.add_scatter(x=[best["seuil"]], y=[best["coût"]], mode="markers", marker=dict(size=12, color=FRAUD_COLOR),
                     name="Minimum", showlegend=False)
     fig.update_layout(height=340, yaxis_title="Coût total sur le test (€)", xaxis_title="Seuil")
@@ -514,7 +581,7 @@ elif page == "Explorer une transaction":
             vals["moyenne des normales"] = [m.loc[f, "mean_normal"] for f in feats]
         long = vals.melt(id_vars="variable", var_name="série", value_name="valeur")
         fig = px.bar(long, x="variable", y="valeur", color="série", barmode="group",
-                     color_discrete_map={"cette transaction": "#534AB7", "moyenne des fraudes": FRAUD_COLOR,
+                     color_discrete_map={"cette transaction": "#126B62", "moyenne des fraudes": FRAUD_COLOR,
                                          "moyenne des normales": NORMAL_COLOR})
         fig.update_layout(title="Variables les plus discriminantes", height=300, legend_title=None,
                           xaxis_title=None)
@@ -608,7 +675,7 @@ elif page == "Nouvelles transactions":
                 cdf = pd.DataFrame(top, columns=["variable", "contribution"])
                 fig = px.bar(cdf, x="contribution", y="variable", orientation="h",
                              color=np.where(cdf["contribution"] > 0, "pousse vers la fraude", "pousse vers normal"),
-                             color_discrete_map={"pousse vers la fraude": FRAUD_COLOR, "pousse vers normal": "#1D9E75"})
+                             color_discrete_map={"pousse vers la fraude": FRAUD_COLOR, "pousse vers normal": "#126B62"})
                 fig.update_layout(title="Ce qui pèse le plus dans la décision", height=340,
                                   yaxis=dict(autorange="reversed"), yaxis_title=None, legend_title=None,
                                   xaxis_title="coefficient × valeur / écart-type")
@@ -664,12 +731,12 @@ elif page == "Nouvelles transactions":
 # -------------------------------------------------------------------
 elif page == "Stockage (partie E)":
     st.title("Stockage : formats et Parquet vs HBase")
-    bench = read_csv("e_benchmark_results.csv")
+    bench = read_csv("benchmark_results.csv")
     if bench is None:
-        missing("e_benchmark_results.csv",
+        missing("benchmark_results.csv",
                 "Quand E aura rempli la table `fraud.benchmark_results`, exportez-la dans la VM avec :")
         st.code('beeline -u jdbc:hive2://localhost:10000 --outputformat=csv2 --silent=true \\\n'
-                '  -e "SELECT * FROM fraud.benchmark_results" > results/e_benchmark_results.csv', language="bash")
+                '  -e "SELECT * FROM fraud.benchmark_results" > results/benchmark_results.csv', language="bash")
         st.write("Colonnes attendues : `test_name, storage, operation, run_number, duration_s, size_mb, row_count`.")
         st.stop()
 
@@ -681,7 +748,7 @@ elif page == "Stockage (partie E)":
     sel = agg[agg["test_name"] == test_name]
     fig = px.bar(sel, x="operation", y="median", color="storage", barmode="group",
                  error_y=sel["max"] - sel["median"], error_y_minus=sel["median"] - sel["min"],
-                 color_discrete_sequence=["#534AB7", "#1D9E75", "#BA7517", FRAUD_COLOR])
+                 color_discrete_sequence=["#126B62", "#126B62", "#6B817E", FRAUD_COLOR])
     fig.update_layout(height=420, yaxis_title="Durée médiane (s), min–max en barre d'erreur",
                       xaxis_title=None, legend_title=None)
     st.plotly_chart(fig, width="stretch")
@@ -691,6 +758,6 @@ elif page == "Stockage (partie E)":
         st.subheader("Taille sur disque")
         size = bench.dropna(subset=["size_mb"]).groupby("storage", as_index=False)["size_mb"].max()
         fig = px.bar(size, x="storage", y="size_mb", text=size["size_mb"].round(1),
-                     color_discrete_sequence=["#888780"])
+                     color_discrete_sequence=["#6B817E"])
         fig.update_layout(height=340, yaxis_title="Mo", xaxis_title=None)
         st.plotly_chart(fig, width="stretch")
