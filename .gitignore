@@ -1,13 +1,11 @@
 # Données (trop volumineuses, jamais sur GitHub)
-
 *.zip
 *.parquet
 *.avro
 *.orc
 
-# Modèles entraînés 
+# Modèles entraînés
 models/
-
 
 # Fichiers temporaires Python / Jupyter
 *.pyc
@@ -23,4 +21,6 @@ spark-warehouse/
 # Identifiants
 kaggle.json
 .env
+
+# Fichiers RPM
 *.rpm
